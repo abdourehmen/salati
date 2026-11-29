@@ -127,22 +127,6 @@ const IconCalendarCheck = () => (
   </svg>
 );
 
-const IconBuilding = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect width="16" height="20" x="4" y="2" rx="2" ry="2"></rect>
-    <path d="M9 22v-4h6v4"></path>
-    <path d="M8 6h.01"></path>
-    <path d="M16 6h.01"></path>
-    <path d="M12 6h.01"></path>
-    <path d="M12 10h.01"></path>
-    <path d="M12 14h.01"></path>
-    <path d="M16 10h.01"></path>
-    <path d="M16 14h.01"></path>
-    <path d="M8 10h.01"></path>
-    <path d="M8 14h.01"></path>
-  </svg>
-);
-
 const content = {
   ar: {
     titlePrefix: 'إدارة صالة أفراحك أصبحت أسهل مع ',
@@ -159,16 +143,11 @@ const content = {
     
     bento2Title: 'إدارة المعاينات والحجوزات بنقرة واحدة',
     bento2Desc: 'تتبع طلبات المعاينة الميدانية وأكد المواعيد مع العائلات مباشرة من هاتفك الذكي في أي وقت.',
-    
-    bento3Title: 'تغطية شاملة ومصممة خصيصاً للـ 58 ولاية',
-    bento3Desc: 'مصممة لتتناسب مع ديناميكية العملة، الأسعار الموسمية (صيف/شتاء)، وثقافة المناسبات المحلية في الجزائر.',
 
     bentoStat1Val: '100%',
     bentoStat1Lbl: 'إنهاء تضارب المواعيد',
     bentoStat2Val: '24/7',
     bentoStat2Lbl: 'حضور رقمي أونلاين',
-    bentoStat3Val: '58',
-    bentoStat3Lbl: 'ولاية مدعومة بالكامل',
 
     whyTitle: 'لماذا تختار salati عن بقية المنصات؟',
     whySubtitle: 'حلول ذكية مصممة خصيصاً لخصوصية وسوق صالات الأفراح في الجزائر، وليست مجرد نظام إدارة تقليدي.',
@@ -287,16 +266,11 @@ fr: {
     
     bento2Title: 'Gestion fluide des visites et réservations',
     bento2Desc: 'Suivez les demandes de visite sur place et confirmez les créneaux en un clic depuis votre smartphone.',
-    
-    bento3Title: 'Conçu sur mesure pour les 58 Wilayas',
-    bento3Desc: 'Parfaitement adapté au marché algérien, aux tarifs saisonniers (Été/Hiver) et aux habitudes de réservations locales.',
 
     bentoStat1Val: '100%',
     bentoStat1Lbl: 'Zéro doublon de date',
     bentoStat2Val: '24/7',
     bentoStat2Lbl: 'Présence en ligne',
-    bentoStat3Val: '58',
-    bentoStat3Lbl: 'Wilayas supportées',
 
     whyTitle: 'Pourquoi choisir salati par rapport aux autres ?',
     whySubtitle: 'Des solutions conçues sur mesure pour le marché et les spécificités des salles des fêtes en Algérie.',
@@ -516,6 +490,35 @@ export default function Home() {
     setTilt({ x: 0, y: 0, active: false });
   };
 
+  const handleCardMouseMove = (e) => {
+    const card = e.currentTarget;
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    if (card._rafId) cancelAnimationFrame(card._rafId);
+
+    card._rafId = requestAnimationFrame(() => {
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+      const rotateX = ((y - centerY) / centerY) * -10;
+      const rotateY = ((x - centerX) / centerX) * 10;
+
+      card.style.setProperty('--rx', `${rotateX.toFixed(2)}deg`);
+      card.style.setProperty('--ry', `${rotateY.toFixed(2)}deg`);
+      card.style.setProperty('--tz', '12px');
+    });
+  };
+
+  const handleCardMouseLeave = (e) => {
+    const card = e.currentTarget;
+    if (card._rafId) cancelAnimationFrame(card._rafId);
+
+    card.style.setProperty('--rx', '0deg');
+    card.style.setProperty('--ry', '0deg');
+    card.style.setProperty('--tz', '0px');
+  };
+
   const toggleFaq = (index) => {
     setOpenFaq(openFaq === index ? null : index);
   };
@@ -664,22 +667,6 @@ export default function Home() {
               <p className={styles.bentoDesc}>{t.bento2Desc}</p>
             </div>
           </div>
-
-          {/* بطاقة Bento 3 */}
-          <div className={`${styles.bentoCard} ${styles.bentoSpan2} ${styles.revealOnScroll} ${styles.fadeUp}`} style={{ transitionDelay: '0.3s' }}>
-            <div className={styles.bentoHeader}>
-              <div className={styles.bentoIcon}><IconBuilding /></div>
-              <h3 className={styles.bentoTitle}>{t.bento3Title}</h3>
-              <p className={styles.bentoDesc}>{t.bento3Desc}</p>
-            </div>
-            
-            <div className={styles.bentoVisualArea}>
-              <div className={styles.statPill}>
-                <span className={`${styles.statVal} ${styles.statValPrimary}`}>{t.bentoStat3Val}</span>
-                <span className={styles.statLbl}>{t.bentoStat3Lbl}</span>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -770,7 +757,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5. قسم خطط الأسعار والاشتراكات (باقتان فقط) */}
+      {/* 5. قسم خطط الأسعار والاشتراكات (باقتان فقط 3D) */}
       <section id="pricing" className={styles.pricingSection}>
         <div className={`${styles.pricingHeader} ${styles.revealOnScroll} ${styles.fadeUp}`}>
           <h2 className={styles.pricingTitle}>{t.pricingTitle}</h2>
@@ -805,7 +792,12 @@ export default function Home() {
             const plan1 = getPriceAndPeriod(t.plan1PriceMonthly, t.plan1PriceSemiAnnual, t.plan1PriceAnnual);
             const plan1Url = `/register?plan=basic&cycle=${cycleParam}`;
             return (
-              <div className={`${styles.priceCard} ${styles.revealOnScroll} ${styles.fadeUp}`} style={{ transitionDelay: '0.1s' }}>
+              <div
+                className={`${styles.priceCard} ${styles.tiltCard} ${styles.revealOnScroll} ${styles.fadeUp}`}
+                style={{ transitionDelay: '0.1s' }}
+                onMouseMove={handleCardMouseMove}
+                onMouseLeave={handleCardMouseLeave}
+              >
                 <div className={styles.cardHead}>
                   <h3>{t.plan1Name}</h3>
                   <p>{t.plan1Desc}</p>
@@ -830,7 +822,12 @@ export default function Home() {
             const plan2 = getPriceAndPeriod(t.plan2PriceMonthly, t.plan2PriceSemiAnnual, t.plan2PriceAnnual);
             const plan2Url = `/register?plan=pro&cycle=${cycleParam}`;
             return (
-              <div className={`${styles.priceCard} ${styles.popularCard} ${styles.revealOnScroll} ${styles.fadeUp}`} style={{ transitionDelay: '0.25s' }}>
+              <div
+                className={`${styles.priceCard} ${styles.popularCard} ${styles.tiltCard} ${styles.revealOnScroll} ${styles.fadeUp}`}
+                style={{ transitionDelay: '0.25s' }}
+                onMouseMove={handleCardMouseMove}
+                onMouseLeave={handleCardMouseLeave}
+              >
                 <div className={styles.popularBadge}>{t.popularBadge}</div>
                 <div className={styles.cardHead}>
                   <h3>{t.plan2Name}</h3>
@@ -876,7 +873,7 @@ export default function Home() {
           <div className={styles.contactInfoSide}>
             <div className={styles.liveStatusBadge}>
               <span className={styles.statusPulse}></span>
-              <span>{lang === 'ar' ? 'فريق الدعم متصل الآن (58 ولاية)' : 'Support en ligne (58 Wilayas)'}</span>
+              <span>{lang === 'ar' ? 'فريق الدعم متصل الآن ' : 'Support en ligne '}</span>
             </div>
 
             <h2 className={styles.contactMainTitle}>
@@ -908,7 +905,6 @@ export default function Home() {
                 </div>
                 <div className={styles.bentoCardDetails}>
                   <strong>{lang === 'ar' ? 'محادثة WhatsApp فوريّة' : 'Chat WhatsApp Direct'}</strong>
-                  <span>{lang === 'ar' ? 'رد في أقل من 5 دقائق' : 'Réponse en moins de 5 min'}</span>
                 </div>
                 <div className={styles.arrowIcon}>←</div>
               </a>

@@ -1,0 +1,55 @@
+/* انتقال انسيابي ناعم للمحتوى */
+.pageTransitionWrapper {
+  width: 100%;
+  min-height: 100%;
+  animation: pageRevealSmooth 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform, filter;
+}
+
+@keyframes pageRevealSmooth {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.992);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* طبقة وميض زجاجي سريع أعلى الشاشة عند تغيير الصفحة */
+.glassSweepBar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 9999;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, #38bdf8, #0052cc, #38bdf8, transparent);
+  background-size: 200% 100%;
+  animation: sweepProgress 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes sweepProgress {
+  0% {
+    opacity: 1;
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+  60% {
+    opacity: 1;
+    transform: scaleX(1);
+    transform-origin: right;
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+:global(html[dir="ltr"]) .glassSweepBar {
+  transform-origin: left;
+}   

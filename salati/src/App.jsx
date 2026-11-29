@@ -10,10 +10,11 @@ import BookingSuccess from './pages/salle/BookingSuccess';
 import RateHall from './pages/salle/RateHall';
 import AdminDashboard from './admin/AdminDashboard';
 import SuperAdmin from './pages/platform/SuperAdmin';
-import HallsCatalog from './pages/platform/HallsCatalog';
 import Terms from './pages/platform/Terms';
 import Privacy from './pages/platform/Privacy';
 import HallShowcase from './pages/public/HallShowcase';
+import NotFound from './components/NotFound/NotFound';
+import PageTransition from './components/pageTransition/PageTransition';
 
 // استدعاء مكون الواتساب العائم
 import WhatsAppWidget from './components/WhatsAppWidget';
@@ -30,14 +31,30 @@ export default function App() {
     return () => window.removeEventListener('popstate', handleLocationChange);
   }, []);
 
-  // إظهار Navbar والواتساب العائم في صفحات المنصة العامة
+  // تحديد ما إذا كان المسار الحالي هو صفحة 404
+  const knownPaths = [
+    '/',
+    '/register',
+    '/login',
+    '/dashboard',
+    '/admin',
+    '/super-admin',
+    '/hall/demo',
+    '/hall/success',
+    '/hall/rate',
+    '/terms',
+    '/privacy'
+  ];
+  const isNotFound = !path.startsWith('/v/') && !knownPaths.includes(path);
+
+  // إظهار Navbar والواتساب العائم في صفحات المنصة العامة وصفحة 404
   const isPlatformPage = 
     path === '/' || 
     path === '/login' || 
     path === '/register' || 
-    path === '/halls' ||
     path === '/terms' ||
-    path === '/privacy';
+    path === '/privacy' ||
+    isNotFound;
 
   const renderPage = () => {
     // معالجة أي رابط ديناميكي للصالة يبتدئ بـ /v/
@@ -46,18 +63,18 @@ export default function App() {
     }
 
     switch (path) {
+      case '/': return <Home />;
       case '/register': return <Register />;
       case '/login': return <Login />;
       case '/dashboard': return <Dashboard />;
       case '/admin': return <AdminDashboard />;
       case '/super-admin': return <SuperAdmin />;
-      case '/halls': return <HallsCatalog />;
       case '/hall/demo': return <PublicHall />;
       case '/hall/success': return <BookingSuccess />;
       case '/hall/rate': return <RateHall />;
       case '/terms': return <Terms />;
       case '/privacy': return <Privacy />;
-      default: return <Home />;
+      default: return <NotFound />;
     }
   };
 
@@ -65,7 +82,9 @@ export default function App() {
     <div>
       {isPlatformPage && <Navbar />}
       <main>
-        {renderPage()}
+        <PageTransition path={path}>
+          {renderPage()}
+        </PageTransition>
       </main>
       
       {/* ظهور زر الواتساب العائم في الصفحات العامة للمنصة */}
