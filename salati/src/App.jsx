@@ -14,7 +14,7 @@ import Terms from './pages/platform/Terms';
 import Privacy from './pages/platform/Privacy';
 import HallShowcase from './pages/public/HallShowcase';
 import NotFound from './components/NotFound/NotFound';
-import PageTransition from './components/pageTransition/PageTransition';
+import PageTransition from './components/PageTransition/PageTransition';
 
 // استدعاء مكون الواتساب العائم
 import WhatsAppWidget from './components/WhatsAppWidget';
